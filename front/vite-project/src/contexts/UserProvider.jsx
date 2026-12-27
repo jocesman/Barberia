@@ -21,7 +21,7 @@ const UserProvider = ({ children }) => {
 
     const getUser = async (phone) => {
         try {
-            const res = await axios.get(`http://localhost:8080/users/${phone}`);
+            const res = await axios.get(`http://localhost:3000/users/${phone}`);
             const usuarioConTurnosOrganizados = {
                 ...res.data,
                 appointments: organizarAppointments(res.data.appointments)
@@ -41,7 +41,7 @@ const UserProvider = ({ children }) => {
                 appointmentStatus: 'active'
             };
     
-            const res = await axios.post(`http://localhost:8080/turns/${phone}`, appointment);
+            const res = await axios.post(`http://localhost:3000/turns/${phone}`, appointment);
     
             // Actualizar estado de usuario correctamente
             setUsuario(prevUsuario => ({
@@ -126,7 +126,7 @@ const UserProvider = ({ children }) => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    await axios.put(`http://localhost:8080/turns/${id}`);
+                    await axios.put(`http://localhost:3000/turns/${id}`);
     
                     // Actualizar estado de usuario correctamente
                     setUsuario(prevUsuario => ({

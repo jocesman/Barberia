@@ -1,30 +1,32 @@
 import { Request, Response } from "express";
-import {    getUserService, 
+import * as bcrypt from "bcryptjs";
+import {    getUserService,
             createtUserService,
-            deleteUserService, 
-            getUserByPhoneService, 
-            modifyUserService } 
+            deleteUserService,
+            getUserByPhoneService,
+            modifyUserService }
 from "../services/userService";
 
 import { createtAccessService } from "../services/accessService";
-import { encriptar } from "../middlewares/encriptacion";
 import { Users } from "../entities/Users";
 import { AccessControl } from "../entities/AccessControl";
 
-export const createtUser = async (req: Request, res: Response) => { 
+export const createtUser = async (req: Request, res: Response) => {
     const { userPhone, userName, userLastName, userBirthDate, userId, userEmail, userAddress, userCity, userDateCreated, userStatus, userTypeUser }: Users = req.body;
 
-    const contraseña = encriptar(req.body.userPassword);
+    // Hashear contraseña con bcrypt antes de almacenarla
+    const hashedPassword = await bcrypt.hash(req.body.userPassword, 10);
 
     const credentials = {
-          accessUserPhone: userPhone, 
-          accessUserEmail: userEmail, 
-          accessUserPassword: contraseña,
+          accessUserPhone: userPhone,
+          accessUserEmail: userEmail,
+          accessUserPassword: hashedPassword,
           accessLastVisit: new Date()
     };
 
     const newUser = await createtUserService({
         userPhone, userName, userLastName, userBirthDate, userId, userEmail, userAddress, userCity, userDateCreated, userStatus, userTypeUser,
+        userPassword: hashedPassword,
         accessControl: new AccessControl,
         appointments: []
     });

@@ -15,11 +15,11 @@ const RecuperarPass = () => {
     setDesactivarButton(true);
     const { phone } = values;
     try {
-      const res = await axios.get(`http://localhost:8080/users/${phone}`);
+      const res = await axios.get(`http://localhost:3000/users/${phone}`);
       if (res.data) {
         
         const { userEmail }= res.data;
-        await axios.post(`http://localhost:8080/recuperarAcceso/${userEmail}`);
+        await axios.post(`http://localhost:3000/recuperarAcceso/${userEmail}`);
         Swal.fire({
           title: "¡Datos Recuperados!",
           text: `Los datos para recuperar su acceso, fueron enviados al correo electrónico: ${userEmail}`,

@@ -2,6 +2,7 @@ import { DataSource } from "typeorm";
 import { Users } from "../entities/Users";
 import { AccessControl } from "../entities/AccessControl";
 import { Appointments } from "../entities/Appointments";
+import { Shop } from "../entities/Shop";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -13,10 +14,11 @@ export const AppDataSource = new DataSource({
     username: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
+    ssl: process.env.DB_SSL === "true" ? { rejectUnauthorized: false } : false,
     //dropSchema: true, //si està en true inicializa las tablas de la base de datos
-    synchronize: true, 
+    synchronize: true, // Temporalmente en true para aplicar los cambios de columnas nuevas en Shop
     logging: false, //si està en true muestra la consulta en consola
-    entities: [Users, AccessControl, Appointments],
+    entities: [Users, AccessControl, Appointments, Shop],
     subscribers: [],
     migrations: []
 })

@@ -9,7 +9,7 @@ const validarUsuario = async (values) => {
     };
     
     try {
-      const res = await axios.post('http://localhost:8080/login', body);
+      const res = await axios.post('http://localhost:3000/login', body);
       
       if (res.data) {
         // Si la autenticación es exitosa

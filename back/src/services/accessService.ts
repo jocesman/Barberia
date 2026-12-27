@@ -1,9 +1,10 @@
 import { AppDataSource } from "../config/data-source";
 import { AccessControl } from "../entities/AccessControl";
 import { Users } from "../entities/Users";
-import { encriptar } from "../middlewares/encriptacion";
-import { desencriptar } from "../middlewares/encriptacion";
+import * as bcrypt from "bcryptjs";
 import nodemailer from "nodemailer";
+
+import jwt from "jsonwebtoken";
 
 export const createtAccessService = async (credentials: AccessControl) => {
     const access = await AppDataSource.getRepository(AccessControl).create(credentials);
@@ -21,10 +22,38 @@ export const createtAccessService = async (credentials: AccessControl) => {
 
 export const getAccessService = async (credentials: AccessControl) => {
     const access = await AppDataSource.getRepository(AccessControl).findOne({ where: { accessUserPhone: credentials.accessUserPhone} });
-    const pass = encriptar(credentials.accessUserPassword);
-    
-    if (access?.accessUserPassword === pass)  return true;
-    else return false;
+    const user = await AppDataSource.getRepository(Users).findOne({
+        where: { userPhone: credentials.accessUserPhone },
+        relations: ["accessControl"]
+    });
+
+    // Verificar contraseña con bcrypt (hash seguro)
+    const passwordMatch = await bcrypt.compare(credentials.accessUserPassword, access?.accessUserPassword || '');
+
+    if (passwordMatch && user && access) {
+        // Generar JWT si las credenciales son correctas
+        const jwtSecret = process.env.JWT_SECRET || "fallback_secret_min_32_characters_long_for_safety";
+        const token = jwt.sign(
+            {
+                phone: user.userPhone,
+                role: user.userTypeUser || 'user'
+            },
+            jwtSecret,
+            { expiresIn: '2h' }
+        );
+
+        return {
+            login: true,
+            user: {
+                phone: user.userPhone,
+                name: user.userName,
+                role: user.userTypeUser || 'user'
+            },
+            token
+        };
+    } else {
+        return { login: false };
+    }
 };
 
 export const recuperarAccessService = async (email: string): Promise<void> => {
@@ -48,36 +77,43 @@ export const recuperarAccessService = async (email: string): Promise<void> => {
         return;
     }
 
-    // 4. Desencriptar la contraseña
-    const decryptedPassword = desencriptar(accessRec.accessUserPassword);
+    // 4. Generar token de restablecimiento (JWT, expira en 1 hora).
+    //    bcrypt es un hash de sentido único, no se puede descifrar la contraseña.
+    const jwtSecret = process.env.JWT_SECRET || "fallback_secret_min_32_characters_long_for_safety";
+    const resetToken = jwt.sign(
+        { phone: userPhone, email },
+        jwtSecret,
+        { expiresIn: '1h' }
+    );
 
     // 5. Configurar el transporte de nodemailer
     const transporter = nodemailer.createTransport({
         service: "gmail",
         auth: {
-            user: "theb20139@gmail.com",  
-            pass: "audy ywby yzvs hdbu"  
+            user: "theb20139@gmail.com",
+            pass: "qhye hbko exdy monf"
         },
         tls: {
             rejectUnauthorized: false
         }
     });
 
-    // 6. Configurar el contenido del email
+    // 6. Configurar el contenido del email (enlace de restablecimiento, no contraseña en texto plano)
+    const resetUrl = `http://localhost:5173/reset-password/${resetToken}`;
     const mailOptions = {
         from: '"Soporte Técnico" <The Barber>',
         to: email,
-        subject: "Recuperación de Contraseña",
+        subject: "Restablecimiento de Contraseña",
         html: `<p>Hola, <strong>${userName}</strong>,</p>
-        <p>Tu contraseña para acceder a la aplicación es la siguiente: <strong>${decryptedPassword}</strong>.</p>
-        <p>Si no solicitaste este correo, por favor envíanos un mensaje para cambiar tu contraseña de inmediato.</p>
-        <p>Te recomendamos memorizar tu contraseña y eliminar este correo electrónico para mantenerla segura.</p>`
+        <p>Has solicitado restablecer tu contraseña. Haz clic en el siguiente enlace para crear una nueva contraseña:</p>
+        <p><a href="${resetUrl}">${resetUrl}</a></p>
+        <p>Este enlace expira en 1 hora. Si no solicitaste este cambio, ignora este correo.</p>`
     };
 
     // 7. Enviar el email
     try {
         await transporter.sendMail(mailOptions);
-        console.log('Email enviado con éxito a:', email);
+        console.log('Email de restablecimiento enviado a:', email);
     } catch (error) {
         console.error('Error al enviar el email:', error);
     }
@@ -88,8 +124,8 @@ export const contactoUserAccessService = async (email: string): Promise<void> =>
     const transporter = nodemailer.createTransport({
         service: "gmail",
         auth: {
-            user: "theb20139@gmail.com",  
-            pass: "audy ywby yzvs hdbu"  
+            user: "theb20139@gmail.com",
+            pass: "qhye hbko exdy monf"
         },
         tls: {
             rejectUnauthorized: false

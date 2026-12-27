@@ -1,6 +1,7 @@
 import { AppDataSource } from "../config/data-source";
 import { Users } from "../entities/Users";
 import UserRepository from "../repositories/UserRepositry";
+import * as bcrypt from "bcryptjs";
 import nodemailer from "nodemailer";
 
 
@@ -8,8 +9,8 @@ const envioConfirmacion = async (email: string): Promise<void> => {
     const transporter = nodemailer.createTransport({
             service: "gmail",
             auth: {
-                user: "theb20139@gmail.com",  
-                pass: "audy ywby yzvs hdbu"  
+                user: "theb20139@gmail.com",
+                pass: "qhye hbko exdy monf"
             },
             tls: {
                 rejectUnauthorized: false
@@ -48,7 +49,14 @@ const envioConfirmacion = async (email: string): Promise<void> => {
         }
     };
 
-export const createtUserService = async (userData: Users): Promise<Users> => { 
+export const createtUserService = async (userData: Users): Promise<Users> => {
+    // Hashear contraseña con bcrypt antes de guardar
+    if (!userData.userPassword) {
+        throw new Error("La contraseña es requerida para crear el usuario");
+    }
+    const saltRounds = 10;
+    userData.userPassword = await bcrypt.hash(userData.userPassword, saltRounds);
+
     const user:Users = await UserRepository.create(userData);
     await UserRepository.save(user);
     await envioConfirmacion(user.userEmail);

@@ -2,8 +2,8 @@ import { contactoUserAccessService, getAccessService, recuperarAccessService } f
 import { Request, Response } from "express";
 
 export const getAccess = async (req: Request, res: Response) => {
-    const access:boolean = await getAccessService(req.body);
-    res.status(200).json(access);
+    const result = await getAccessService(req.body);
+    res.status(200).json(result);
 };
 
 export const recuperarAccess = async (req: Request, res: Response) => {

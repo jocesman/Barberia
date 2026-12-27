@@ -1,5 +1,6 @@
 import { Column, Entity, JoinTable, ManyToOne, PrimaryColumn, PrimaryGeneratedColumn } from "typeorm";
 import { Users } from "./Users";
+import { Shop } from "./Shop";
 
 @Entity({
     name: "appointments"
@@ -16,7 +17,7 @@ export class Appointments {
 
     @Column()
     appointmentTime: Date; // Cambiado a string en formato "HH:mm"
-    
+
     @Column({
         enum: ['active', 'cancelled']
     })
@@ -25,5 +26,7 @@ export class Appointments {
     @ManyToOne(() => Users, (user) => user.userPhone)
     // @JoinTable()
     user: Users
-    
+
+    @ManyToOne(() => Shop, (shop) => shop.appointments, { nullable: true })
+    shop?: Shop
 }

@@ -3,7 +3,7 @@ import Swal from 'sweetalert2';
 
 const verificarUser = async (phone, email) =>{
     try {
-      const usuarios = await axios.get(`http://localhost:8080/users`);
+      const usuarios = await axios.get(`http://localhost:3000/users`);
       const existePhone = usuarios.data.find(usuario => usuario.userPhone === phone);
       const existeEmail = usuarios.data.find(usuario => usuario.userEmail === email);
       if (existePhone || existeEmail)  return true;

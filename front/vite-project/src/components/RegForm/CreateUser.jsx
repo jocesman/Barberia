@@ -27,7 +27,7 @@ const createUser = async (values, navigate) => {
     });
   } else {
     try {
-      await axios.post('http://localhost:8080/users', createUserBody);
+      await axios.post('http://localhost:3000/users', createUserBody);
       Swal.fire({
         icon: 'success',
         title: 'Usuario Creado',

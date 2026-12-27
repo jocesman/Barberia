@@ -13,8 +13,8 @@ const envioConfirmacion = async (email: string, fecha:Date, hora:Date): Promise<
     const transporter = nodemailer.createTransport({
             service: "gmail",
             auth: {
-                user: "theb20139@gmail.com",  
-                pass: "audy ywby yzvs hdbu"  
+                user: "theb20139@gmail.com",
+                pass: "qhye hbko exdy monf"
             },
             tls: {
                 rejectUnauthorized: false
@@ -101,8 +101,8 @@ const envioCancelacion = async (email: string, fecha:Date, hora:Date): Promise<v
     const transporter = nodemailer.createTransport({
             service: "gmail",
             auth: {
-                user: "theb20139@gmail.com",  
-                pass: "audy ywby yzvs hdbu"  
+                user: "theb20139@gmail.com",
+                pass: "qhye hbko exdy monf"
             },
             tls: {
                 rejectUnauthorized: false

@@ -1,6 +1,8 @@
-import { Column, Entity, JoinColumn, OneToMany, OneToOne, PrimaryColumn } from "typeorm"
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, OneToOne, PrimaryColumn } from "typeorm"
+import * as bcrypt from "bcryptjs"
 import { AccessControl } from "./AccessControl"
 import { Appointments } from "./Appointments"
+import { Shop } from "./Shop"
 
 @Entity({
     name: "users"
@@ -8,6 +10,12 @@ import { Appointments } from "./Appointments"
 export class Users {
     @PrimaryColumn()
     userPhone : string // Cambiado a string para manejar formatos de teléfono
+
+    @Column({
+        length: 255,
+        nullable: true
+    })
+    userPassword?: string // Hash de contraseña con bcrypt
 
     @Column({
         length: 50
@@ -51,19 +59,22 @@ export class Users {
         default: 'active'
     })
     userStatus: 'active' | 'inactive' // Cambiado a unión para manejar más estados
-    
+
     @Column({
-        enum: ['admin', 'user']
+        enum: ['admin', 'barber', 'user'],
+        default: 'user'
     })
-    userTypeUser: 'admin' | 'user' // Cambiado a unión para manejar más tipos de usuarios
+    userTypeUser: 'admin' | 'barber' | 'user' // Actualizado con el rol de barbero
 
     @OneToOne(() => AccessControl)
     @JoinColumn()
     accessControl: AccessControl
-     // Cambiado a string para manejar formatos de teléfono
 
-     @OneToMany(() => Appointments, (appointment) => appointment.user)
-     appointments: Appointments[]
+    @ManyToOne(() => Shop, (shop) => shop.users, { nullable: true })
+    shop?: Shop
+
+    @OneToMany(() => Appointments, (appointment) => appointment.user)
+    appointments: Appointments[]
 }
 
 
