@@ -1,5 +1,5 @@
-import { contactoUserAccessService, getAccessService, recuperarAccessService } from "../services/accessService";
 import { Request, Response } from "express";
+import { getAccessService, recuperarAccessService, contactoUserAccessService } from "../services/accessService";
 
 export const getAccess = async (req: Request, res: Response) => {
     const result = await getAccessService(req.body);
@@ -7,13 +7,13 @@ export const getAccess = async (req: Request, res: Response) => {
 };
 
 export const recuperarAccess = async (req: Request, res: Response) => {
-    const email:string = req.params.email;
+    const email: string = req.params.email;
     await recuperarAccessService(email);
     res.status(200).json(email);
 };
 
 export const contactoUserAccess = async (req: Request, res: Response) => {
-    const email:string = req.params.email;
+    const email: string = req.params.email;
     await contactoUserAccessService(email);
     res.status(200).json(email);
 };
